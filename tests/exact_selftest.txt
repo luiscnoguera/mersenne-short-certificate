@@ -1,0 +1,6 @@
+Exhaustive 5 valid residues 1
+Exhaustive 7 valid residues 2
+Exhaustive 9 valid residues 0
+Exhaustive 11 valid residues 0
+Exhaustive 13 valid residues 8
+All exact reference tests passed

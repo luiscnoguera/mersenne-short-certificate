@@ -1,0 +1,85 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,booktabs,geometry,microtype,hyperref,xcolor}
+\geometry{margin=25mm}
+\definecolor{navy}{HTML}{173B57}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,citecolor=navy,pdfauthor={Luis Noguera},pdftitle={Abbreviated deterministic Mersenne primality certificates}}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}{Lemma}
+\newcommand{\T}{T_N}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\begin{document}
+{\color{navy}\rule{\linewidth}{1.4pt}}\par
+{\small\textsc{Computational number theory}\hfill Research note | v0.1.0}\par\vspace{5mm}
+{\LARGE\bfseries Abbreviated deterministic Mersenne\par primality certificates\par}
+\vspace{2mm}{\large A cubic order bound and a matched gwnum experiment\par}
+\vspace{4mm}{\large Luis Noguera}\par
+29 November 2026. AI-assisted derivation, drafting and software development. Preprint for review; not peer reviewed.
+\begin{abstract}
+For odd $p\ge5$, a single residue $c$ whose orbit under $x\mapsto x^2-2$ modulo $N=2^p-1$ vanishes after $\lfloor p/3\rfloor-1$ iterations suffices to prove primality. The proof combines a quadratic-root order argument with a factor-size obstruction specific to $N+1=2^p$. The conventional producer uses the remaining Lucas--Lehmer squarings, so no first-test acceleration is established. A user-run matched benchmark on the known prime $M_{756839}$, using gwnum from Prime95 30.19b21, reports 200.575 seconds for full Lucas--Lehmer and 65.652 seconds for abbreviated verification: a 3.055-fold speedup for the verification loop. The result is offered for mathematical and implementation review; historical priority and production suitability remain open.
+\end{abstract}
+\section{The certificate}
+Write $N=2^p-1$, $\T(x)=x^2-2\pmod N$, and $j=\lfloor p/3\rfloor+1$. Throughout, residues are canonical integers in $[0,N)$. For odd $p\ge5$, $j\ge2$ and $2j\le p<3j$. A certificate is $(p,j,c)$, with the verifier checking these parameters and $\T^{j-2}(c)=0$.
+
+The information to preserve is a sufficient primality witness, not the complete trajectory starting at 4. This distinction is motivated by the author's framework on complexity transport \cite{noguera}. The producer and verifier costs must be accounted for separately.
+\begin{lemma}[Order from a vanishing trace]
+Let $q$ be an odd prime. If $T^{j-2}(c)=0$ in $\mathbb F_q$, where $T(X)=X^2-2$ and $j\ge2$, then $q\equiv 1$ or $-1\pmod{2^j}$.
+\end{lemma}
+\begin{proof}
+Choose a root $\alpha$ of $X^2-cX+1$ in $\mathbb F_{q^2}$. It is nonzero and $c=\alpha+\alpha^{-1}$. Induction gives $T^k(c)=\alpha^{2^k}+\alpha^{-2^k}$. Hence $\alpha^{2^{j-1}}=-1$, and since $q$ is odd the order is exactly $2^j$. Frobenius sends $\alpha$ to either itself or its inverse; the order divides $q-1$ or $q+1$ respectively.
+\end{proof}
+\newpage
+\section{Sufficiency and operation count}
+\begin{theorem}[Cubic threshold]
+For odd $p\ge5$ and $j=\lfloor p/3\rfloor+1$, $N=2^p-1$ is prime if and only if there is a residue $c$ such that $\T^{j-2}(c)=0$.
+\end{theorem}
+\begin{proof}
+Put $G=2^j$. The lemma shows that every prime factor of $N$ is congruent to $1$ or $-1$ modulo $G$. If $N$ were composite, select a proper factor and its complementary factor, both greater than one. Their residues are opposite signs, since $N\equiv-1\pmod G$ and $G\ge4$. Thus
+\[
+N=(aG+1)(bG-1),\qquad a,b\ge1.
+\]
+Expanding yields $2^p=abG^2+(b-a)G$. Since $2j\le p$, it follows that $b-a\equiv0\pmod G$. If $a>b$, then $a\ge G+1$, and
+\[
+N\ge (G^2+G+1)(G-1)=G^3-1.
+\]
+If $b>a$, then $b\ge G+1$, and $N\ge(G+1)(G^2+G-1)>G^3-1$. Both contradict $p<3j$. Therefore $a=b$, making $2^p=(aG)^2$, impossible for odd $p$. This proves sufficiency without trusting the producer.
+
+Conversely, if $N$ is prime, $p$ must be prime: a proper divisor of $p$ would produce a proper factor of $N$. Lucas--Lehmer gives $\T^{p-2}(4)=0$, so choose $c=\T^{p-j}(4)$.
+\end{proof}
+\textbf{Interpretation of failures.} A nonzero final residue rejects the supplied certificate, not necessarily the number. A complete correctly executed LL trajectory from 4 decides primality for prime $p$. The exact-arithmetic theorem is independent of FFT rounding and hardware faults.
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule
+Operation & Squarings\\\midrule
+Ordinary LL & $p-2$\\
+Candidate construction from 4 & $p-j$\\
+Abbreviated verification & $j-2$\\
+Construction plus verification & $p-2$\\\bottomrule
+\end{tabular}
+\end{center}
+The saving relative to a full LL verification, given $c$, is $1-(j-2)/(p-2)\to2/3$. A first complete LL followed by $m$ full confirmations costs $(m+1)(p-2)$ squares. Reusing a valid certificate reduces this to $(p-2)+m(j-2)$, giving asymptotic saving $2m/[3(m+1)]$ for fixed $m$. This is an operation-count model, not a claim about GIMPS' overall workload. A residue requires at most $p$ bits in binary (plus parameters); hexadecimal transport uses more space. The reference implementation uses the basic cubic threshold only.
+\newpage
+\section{Matched gwnum benchmark}
+The author ran an offline benchmark in Google Colab using the official Prime95 30.19b21 source archive \cite{download}, whose SHA-256 was checked against the published hash. The C adapter called gwnum directly with two requested threads, FFT length 40,960 and the same roundoff policy for both loops. The full LL run started at 4; verification started from a candidate generated by the same recurrence. Both ended in canonical zero. Small controls included $p=11,31,127,521,3217$. A 300-step control compared the entire final residue against GMP exact arithmetic and matched.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Operation & Squarings & Seconds & Max. roundoff\\\midrule
+Full LL & 756,837 & 200.574943 & 0.0222503\\
+Verification & 252,278 & 65.651958 & 0.0222503\\
+Construction & 504,559 & 134.476571 & 0.0210014\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Observed verification speedup:} $3.055125\times$. \textbf{Time reduction:} $67.268116\%$. \textbf{Exact squaring reduction:} $66.666799\%$. These are user-reported arithmetic-loop measurements for one pair on a known prime; they exclude setup and data transfer. CPU model and independent repetitions were not recorded. The prior uploaded GMP certificate and original gwnum measurement JSON accompany the release. The gwnum-generated certificate itself was not uploaded separately, so equality of the files was not checked.
+
+The packaged source reconstructs the successful Colab cell, with validation and timing improvements. The reconstructed gwnum build has not been repeated in the packaging environment. Local exact tests cover small cases and residue folding. Numerical roundoff controls and spot checks do not guarantee a fault-free FFT computation. Both full FFT runs share the same library. A separate earlier exact GMP run reported successful verification of the supplied certificate. No new prime is claimed.
+\section{Relationship to existing work and deployment}
+The argument belongs to the family of classical $N+1$ primality criteria and factor exclusions by residue classes \cite{bls,lenstra}. Whether this exact Mersenne specialization has previously been published or used is unresolved; priority is not asserted. GIMPS already uses efficient PRP execution proofs \cite{gimps}; they address a different verification task. This certificate is not a replacement for them and is not a recognized PrimeNet result type.
+
+The proposed next step is independent reproduction, review of the criterion and its antecedents, and assessment by gwnum maintainers of error recovery, numerical diversity, full-residue transport and integration. No production server submissions are implemented. The code is an offline research harness rather than a modified Prime95 client.
+\begin{thebibliography}{9}\small
+\bibitem{noguera} L. Noguera, \emph{Geometr\'ia del transporte de complejidad: Informaci\'on invariante y direcci\'on \'optima}, integrated edition, 2026, unpublished manuscript.
+\bibitem{bls} J. Brillhart, D. H. Lehmer, J. L. Selfridge, New primality criteria and factorizations of $2^m\pm1$, Math. Comp. 29 (1975), 620--647. \href{https://doi.org/10.1090/S0025-5718-1975-0384673-1}{DOI}.
+\bibitem{lenstra} H. W. Lenstra Jr., Divisors in residue classes, 1984. \href{https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1984b/art.pdf}{Author's copy}.
+\bibitem{download} GIMPS, \href{https://www.mersenne.org/download/}{Prime95 downloads}; \href{https://github.com/gwoltman/prime95}{source repository}.
+\bibitem{gimps} GIMPS, \href{https://www.mersenne.org/various/math.php}{The Math}; \href{https://www.mersenne.org/worktypes/}{work types}.
+\end{thebibliography}
+\end{document}

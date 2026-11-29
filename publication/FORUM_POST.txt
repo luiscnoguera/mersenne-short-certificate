@@ -1,0 +1,28 @@
+Suggested thread title:
+Deterministic Mersenne primality certificate: one-third of Lucas–Lehmer verification squarings (gwnum experiment)
+
+Hello everyone,
+
+I would appreciate a mathematical and technical review of an offline Mersenne primality certificate that I have been investigating as part of my work on the geometry of complexity transport.
+
+For odd p >= 5, put N = 2^p - 1, j = floor(p/3) + 1 and T(x) = x^2 - 2 modulo N. If a supplied canonical residue c satisfies T^(j-2)(c) = 0, then N is prime. The proof uses the order 2^j of a quadratic root associated with c and rules out a proper factorization using the special form of N+1. The complete elementary proof is attached. The verifier does not need to establish that c was generated from 4.
+
+The ordinary producer is c = T^(p-j)(4), so construction plus verification still requires p-2 squarings. The saving is in a subsequent independent deterministic verification when c is already available. I am not proposing a replacement for GIMPS PRP proofs or claiming a faster first primality test.
+
+I tested the known prime M756839 in Google Colab using gwnum from the official Prime95 30.19b21 source archive, with two threads and FFT length 40960. The arithmetic-loop measurements were:
+
+Full LL: 756,837 squarings, 200.574942596 s, final zero.
+Certificate verification: 252,278 squarings, 65.651957553 s, final zero.
+Candidate construction: 504,559 squarings, 134.476570979 s.
+Observed verification speedup: 3.055125x; time reduction: 67.268116%; exact squaring reduction: 66.666799%.
+Maximum reported roundoff: 0.0222502555 in both complete runs. A 300-step gwnum/GMP control also matched the entire residue.
+
+This is one matched timing pair, not a population benchmark; the CPU model was not recorded. The prototype does not yet implement all of Prime95's production fault-detection and recovery controls. I have included a previously generated exact-arithmetic certificate, original measurement JSON, an exact verifier and a reconstructed reproducibility harness. No new prime or historical priority is claimed. The argument is related to classical N+1 criteria and divisors in residue classes, and I would especially welcome pointers to an equivalent known Mersenne specialization.
+
+Repository: [insert public repository URL after creation]
+Research note: [attach docs/paper.pdf or link to repository]
+
+Could specialists review the sufficiency criterion and advise whether a separate abbreviated deterministic confirmation would be useful within existing GIMPS workflows? I would also welcome independent gwnum reproductions and suggestions for numerical error controls.
+
+Thank you for your time,
+Luis Noguera

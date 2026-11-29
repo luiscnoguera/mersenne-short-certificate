@@ -1,0 +1,31 @@
+{
+  "p": 756839,
+  "j": 252280,
+  "hilos": 2,
+  "sha_fuente": "bdc843a547a6f91dc67004a3efbcd99858af7db075ecd77b7188b23e5ac2ce2a",
+  "ahorro_matematico": 66.66679879551343,
+  "aceleracion": 3.0551250879926672,
+  "ahorro_temporal": 67.26811599530814,
+  "mediciones": [
+    {
+      "lucas_lehmer": {
+        "motor": "gwnum",
+        "p": 756839,
+        "pasos": 756837,
+        "fftlen": 40960,
+        "segundos": 200.574942596,
+        "maxerror": 0.0222502555,
+        "cero": true
+      },
+      "certificado": {
+        "motor": "gwnum",
+        "p": 756839,
+        "pasos": 252278,
+        "fftlen": 40960,
+        "segundos": 65.651957553,
+        "maxerror": 0.0222502555,
+        "cero": true
+      }
+    }
+  ]
+}

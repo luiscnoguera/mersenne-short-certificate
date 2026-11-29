@@ -1,0 +1,107 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,geometry,xcolor,hyperref,fancyhdr,titlesec,tcolorbox}
+\usepackage{newtxtext,newtxmath}
+\geometry{top=25mm,bottom=23mm,left=26mm,right=26mm}
+\definecolor{ink}{HTML}{252323}
+\definecolor{accent}{HTML}{782B3B}
+\definecolor{pale}{HTML}{F6F2EE}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,pdftitle={Certificación abreviada de primos de Mersenne mediante órdenes parciales},pdfauthor={Luis Noguera}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape Luis Noguera}
+\fancyhead[R]{\footnotesize\itshape Certificación abreviada de Mersenne}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancyfoot[L]{\footnotesize\textcolor{accent}{NOTA DE INVESTIGACIÓN \enspace / \enspace 2026}}
+\fancyfoot[R]{\small\thepage}
+\setlength{\headheight}{15pt}
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection.}{0.65em}{}
+\titlespacing*{\section}{0pt}{2.0ex plus .4ex}{.9ex}
+\newtheoremstyle{editorial}{8pt}{7pt}{\itshape}{}{\bfseries\color{accent}}{.}{.6em}{}
+\theoremstyle{editorial}
+\newtheorem{teorema}{Teorema}\newtheorem{lema}{Lema}\newtheorem{proposicion}{Proposición}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\raggedbottom
+\newcommand{\T}{T_N}\newcommand{\N}{M_p}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{accent}\rule{\linewidth}{1.5pt}}\par\vspace{2mm}
+\noindent{\footnotesize\bfseries\color{accent} TEORÍA DE NÚMEROS COMPUTACIONAL \hfill MANUSCRITO DE TRABAJO}\par\vspace{7mm}
+{\raggedright\noindent\fontsize{26}{30}\selectfont\bfseries Certificación abreviada de\par primos de Mersenne\par mediante órdenes parciales\par}
+\vspace{3mm}\noindent{\large\itshape Selección de representaciones, umbral cúbico y coste de verificación}\par\vspace{4mm}
+\noindent{\large\bfseries Luis Noguera}\par
+\noindent{\small 29 de noviembre de 2026. Redacción y comprobaciones con asistencia de IA; pendiente de revisión del autor y arbitraje.}\par\vspace{3mm}
+\begin{tcolorbox}[colback=pale,colframe=pale,boxrule=0pt,arc=0pt,left=3mm,right=3mm,top=2mm,bottom=2mm,boxsep=0mm,before skip=0pt,after skip=3mm]
+\small
+\noindent\textbf{Resumen.} Para $N=2^p-1$ con $p\ge5$ impar, se demuestra que un residuo $c$ cuya órbita bajo $x\mapsto x^2-2$ se anula después de $\lfloor p/3\rfloor-1$ iteraciones constituye un certificado determinista de primalidad. El argumento combina órdenes en una extensión cuadrática, congruencias de divisores y la imposibilidad de que $2^p$ sea un cuadrado. Si $p$ es primo, una restricción adicional de orden $p$ permite seleccionar un parámetro menor mediante una búsqueda binaria certificada. El verificador usa asintóticamente un tercio de los cuadrados de Lucas--Lehmer; producir el testigo por el método disponible consume los cuadrados restantes. Se documenta el alcance relativo a criterios clásicos de primalidad y a la verificación moderna. No se afirma prioridad histórica ni aceleración del proceso completo.
+
+\par\smallskip\noindent\textbf{Palabras clave:} Mersenne, Lucas--Lehmer, orden multiplicativo, certificado de primalidad, coste de transporte.
+\end{tcolorbox}
+\section{Problema y modelo de coste}
+Fijemos $N=M_p=2^p-1$ y $\T(x)=x^2-2\pmod N$. Lucas--Lehmer (LL) afirma que para $p$ primo impar, $N$ es primo si y solo si $\T^{p-2}(4)=0$. La salida de este trabajo es un veredicto certificado para el candidato identificado por $p$, no la traza completa de LL. Se permite una representación $(p,j,c)$, donde $c$ es un residuo suministrado por un productor y $j$ un parámetro validado por el verificador.
+
+En el marco de transporte de complejidad \cite{noguera,previo}, la fibra conserva el candidato y la validez del veredicto. La transformación de representación puede suprimir la obligación de reconstruir los estados anteriores de LL, pero no hace gratuita la producción del nuevo dato. Se distinguen $C_{\rm sel}$, $C_{\rm gen}$ y $C_{\rm ver}$, y se cuenta por separado el número de cuadrados modulares de $p$ bits. Los costes de exponentes pequeños, validaciones y memoria no se identifican con cuadrados de ese tamaño.
+\newpage
+\section{Certificado por órdenes parciales}
+\begin{lema}[Traza y orden] Si $q$ es primo impar, $j\ge2$ y $T^{j-2}(c)=0$ en $\mathbb F_q$, con $T(X)=X^2-2$, entonces $q\equiv\pm1\pmod{2^j}$.
+\end{lema}
+\begin{proof} Sea $\alpha$ una raíz de $X^2-cX+1$ en $\mathbb F_{q^2}$. La otra raíz es $\alpha^{-1}$. Por inducción, $T^k(c)=\alpha^{2^k}+\alpha^{-2^k}$. La anulación implica $\alpha^{2^{j-1}}=-1$, de modo que el orden de $\alpha$ es exactamente $2^j$. Si $\alpha\in\mathbb F_q$, dicho orden divide $q-1$. En otro caso el automorfismo de Frobenius intercambia las raíces y $\alpha^{q+1}=1$. En consecuencia el orden divide $q+1$.
+\end{proof}
+\begin{teorema}[Umbral cúbico] Sea $p\ge5$ impar, $j=\lfloor p/3\rfloor+1$ y $N=2^p-1$. Entonces $N$ es primo si y solo si existe $c\in\{0,\ldots,N-1\}$ tal que
+\begin{equation}\label{cert}\boxed{\T^{j-2}(c)=0.}\end{equation}
+\end{teorema}
+\begin{proof} Pongamos $G=2^j$. Tenemos $j\ge2$, $2j\le p$ y $3j>p$. Por el lema, todo divisor primo de $N$ es $\pm1$ módulo $G$. Si $N$ es compuesto, tomando un divisor propio y su complemento (productos de primos), sus signos deben ser opuestos porque $N\equiv-1\pmod G$. Así existen $a,b\ge1$ con
+\[N=(aG+1)(bG-1),\qquad 2^p=abG^2+(b-a)G.\]
+Como $G^2\mid2^p$, resulta $b\equiv a\pmod G$. Si $a\ne b$, $|b-a|\ge G$. Para $a>b$, el producto es al menos $(G^2+G+1)(G-1)=G^3-1$; para $b>a$, es al menos $(G+1)(G^2+G-1)>G^3-1$. Ambos contradicen $N<G^3-1$. Por tanto $a=b$ y $2^p=(aG)^2$, imposible para $p$ impar.
+
+Recíprocamente, si $N$ es primo, $p$ también lo es (un exponente compuesto produciría un divisor propio $2^d-1$). LL permite tomar $c=\T^{p-j}(4)$, que satisface \eqref{cert}.
+\end{proof}
+\noindent\textbf{Observación.} El certificado es autosuficiente: no requiere comprobar su procedencia desde $4$. Esto distingue una prueba de primalidad de un mero punto de control de ejecución. El caso $p=2$ se resuelve aparte; $p=3$ también es elemental.
+\section{Ahorro en el recurso declarado}
+Para el umbral cúbico el verificador requiere $\lfloor p/3\rfloor-1$ cuadrados en lugar de $p-2$. La fracción evitada es $1-(\lfloor p/3\rfloor-1)/(p-2)$ y su límite formal es $2/3$. La afirmación no presupone que existan infinitos primos de Mersenne. Con la construcción $c=\T^{p-j}(4)$, la suma de ambos recuentos sigue siendo $p-2$.
+\newpage
+\section{Refinamiento mediante el orden gratuito del exponente}
+\begin{teorema}[Cota complementaria] Supóngase $p\ge5$ primo y $2\le j\le\lfloor p/2\rfloor$. Sea $G=2^j$ y sean $r,t\in\{1,\ldots,p-1\}$ los representantes de $2G^{-1}$ y $2G^{-2}$ módulo $p$. Defínanse
+\begin{align*}
+ B_+&=(pG+1)((p+tG)G-1),\\
+ B_-&=((r+(p-t)G)G+1)(rG-1),\qquad B=\min(B_+,B_-).
+\end{align*}
+Si $B>N$ y $\T^{j-2}(c)=0$, entonces $N$ es primo.
+\end{teorema}
+\begin{proof} Para cada primo $q\mid N$, el orden de $2$ módulo $q$ es $p$: divide a $p$ y no vale uno. Así $q\equiv1\pmod p$, propiedad heredada por cualquier divisor. En la factorización hipotética del teorema anterior se obtiene $a\equiv0$, $b\equiv r\pmod p$, además de $a\equiv b\pmod G$. En particular $a\ne b$. Si $b>a$, escribimos $b=a+Gk$, con $k\ge1$ y $k\equiv t\pmod p$. Luego $a\ge p$, $k\ge t$ y el producto es al menos $B_+$. Si $a>b$, escribimos $a=b+Gk$; ahora $b\ge r$ y $k\ge p-t$. El producto es al menos $B_-$. Ambas alternativas contradicen $B>N$.
+\end{proof}
+Los mínimos de ambas ramas se alcanzan entre \emph{pares de enteros} que satisfacen las congruencias, sin exigir que su producto sea $N$ ni que sean primos. En ese modelo, $B$ es exactamente el menor producto permitido. Esta precisión no convierte el criterio suficiente en necesario para primalidad.
+\begin{proposicion}[Selección monótona] El menor $j$ que satisface $B>N$ en $2\le j\le\lfloor p/3\rfloor+1$ se puede encontrar con $O(\log p)$ evaluaciones del criterio.
+\end{proposicion}
+\begin{proof} Para cada $G$, el conjunto de pares $U,V>1$ relevantes se define por $U\equiv1$, $V\equiv-1\pmod G$, $U\equiv V\equiv1\pmod p$ y $V-U+2\equiv0\pmod{G^2}$. Al duplicar $G$ todas las condiciones nuevas implican las anteriores. Por tanto, el mínimo de $UV$ no decrece. En el extremo superior, $3j>p$ y $a\ne b$ fuerzan $B\ge G^3-1>N$. La búsqueda binaria es válida.
+\end{proof}
+\noindent Como $B\le B_+=O(p^2G^3)$, satisfacer la desigualdad requiere $j\ge p/3-O(\log p)$. La mejora adicional sobre el umbral cúbico es logarítmica en el número de cuadrados. El coste de seleccionar no es simplemente $O(\log p)$ operaciones de bit: se realizan cálculos con enteros de tamaño creciente.
+\newpage
+\section{Verificación y datos de referencia}
+\begin{center}\begin{tabular}{rrrrr}\toprule
+$p$ & $j$ seleccionado & Construcción & Verificación & LL\\\midrule
+2203 & 730 & 1473 & 728 & 2201\\
+2281 & 756 & 1525 & 754 & 2279\\
+3217 & 1066 & 2151 & 1064 & 3215\\\bottomrule\end{tabular}\end{center}
+\noindent\small Los recuentos corresponden a cuadrados modulares. Los tres certificados suministrados se volvieron a verificar en la preparación de esta nota con resto ordinario. Se contrastaron además los selectores secuencial y binario para los 1227 exponentes primos entre 5 y 10000, sin discrepancias.\normalsize
+
+En el archivo histórico \texttt{certificados\_mersenne\_2000\_4000.json}, las medianas (nueve repeticiones) para LL con plegado fueron 4.765, 5.643 y 13.949 ms; para la verificación abreviada, 1.563, 1.870 y 4.489 ms. Son datos locales anteriores, no nuevas mediciones de esta nota. No incluyen la generación en la columna de verificación. La aritmética de ambos procedimientos admite la misma reducción por $2^p\equiv1$ y las mismas técnicas de multiplicación especializada \cite{crandall,gimps}.
+
+\noindent\textbf{Procedimiento reproducible.} Validar $p$, formar $N$, seleccionar $j$ por búsqueda binaria, recibir $c$ en el intervalo canónico y comprobar el umbral y la ecuación \eqref{cert}. Para producir un certificado mediante LL, calcular $c=\T^{p-j}(4)$; la generación no presupone que el candidato sea primo. Si la verificación falla para un certificado arbitrario, ello no prueba composición. Si se generó desde $4$, el residuo final es el de LL y sí decide el candidato para $p$ primo.
+\section{Antecedentes y alcance}
+Los criterios de Brillhart, Lehmer y Selfridge \cite{bls} ya explotan factorizaciones parciales de los vecinos y exclusiones de factores por congruencias. Lenstra \cite{lenstra} estudia la recuperación de divisores en clases residuales con módulos grandes. Aquí se explicita una especialización escalar para Mersenne, utilizando $G^2\mid N+1$ y que $N+1$ no es un cuadrado, seguida de una selección monótona. La revisión disponible no establece prioridad de esta formulación. Las pruebas de ejecución PRP de GIMPS tienen otra finalidad y pueden verificarse mucho más rápidamente que una repetición de LL \cite{gimps}; no se ha demostrado una ventaja frente a ellas ni frente a todos los certificados de primalidad.
+
+\noindent\textbf{Conclusión.} La mejora certificada es de aproximadamente dos tercios de los cuadrados del verificador LL, dado un testigo válido. En el método productor disponible no se reduce el número total de cuadrados. La búsqueda de una construcción más barata constituye un problema separado; la reducción formal del coste de verificación no resuelve esa cuestión.
+\begin{thebibliography}{9}\small
+\bibitem{noguera} L. Noguera, \emph{Geometría del transporte de complejidad}, edición integrada, 2026, manuscrito.
+\bibitem{previo} L. Noguera, \emph{Geometría del transporte de complejidad y primos de Mersenne}, informe de investigación, 2026.
+\bibitem{bls} J. Brillhart, D. H. Lehmer y J. L. Selfridge, New primality criteria and factorizations of $2^m\pm1$, Math. Comp. 29 (1975), 620--647. \href{https://doi.org/10.1090/S0025-5718-1975-0384673-1}{DOI}.
+\bibitem{lenstra} H. W. Lenstra Jr., Divisors in residue classes, Math. Comp. 42 (1984), 331--340. \href{https://doi.org/10.1090/S0025-5718-1984-0726007-1}{DOI}.
+\bibitem{crandall} R. Crandall y B. Fagin, Discrete weighted transforms and large-integer arithmetic, Math. Comp. 62 (1994), 305--324.
+\bibitem{gimps} GIMPS, \href{https://www.mersenne.org/various/math.php}{The Math} y \href{https://www.mersenne.org/various/works.php}{How It Works}, consulta 29.11.2026.
+\end{thebibliography}
+\end{document}

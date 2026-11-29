@@ -1,5 +1,5 @@
 # Abbreviated deterministic Mersenne primality certificates
-
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24663526.svg)](https://doi.org/10.5281/zenodo.24663526)
 **Luis Noguera — research release 0.1.0 (2026-11-29)**  
 Preprint and offline experimental software; not an official GIMPS work type. AI-assisted derivation, drafting and programming; author review and independent scientific review pending.
 

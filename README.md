@@ -1,63 +1,50 @@
-# Abbreviated deterministic Mersenne primality certificates
+# Abbreviated Deterministic Mersenne Primality Certificates
+
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24663526.svg)](https://doi.org/10.5281/zenodo.24663526)
-**Luis Noguera — research release 0.1.0 (2026-11-29)**  
+[![Implementation](https://img.shields.io/badge/Implementation-Mersenne66-blue?logo=github)](https://github.com/luiscnoguera/Mersenne66)
+[![Download](https://img.shields.io/badge/Download-Windows%20x64-0078D6?logo=windows)](https://github.com/luiscnoguera/Mersenne66/releases)
+[![Software License](https://img.shields.io/badge/Software%20License-MIT-green)](https://github.com/luiscnoguera/Mersenne66/blob/main/LICENSE)
+
+**Luis Noguera — Research release 0.1.0 (2026-11-29)**
+
 Preprint and offline experimental software; not an official GIMPS work type. AI-assisted derivation, drafting and programming; author review and independent scientific review pending.
 
-For odd `p >= 5`, let `N = 2^p - 1`, `j = floor(p/3)+1` and `T(x) = x*x-2 mod N`. A canonical residue `c` with `T^(j-2)(c)=0` is sufficient to prove `N` prime in exact arithmetic. See [the proof](docs/paper.pdf). Its provenance from seed 4 need not be trusted.
+## Research Overview
 
-## Reported matched gwnum experiment
+This research investigates abbreviated deterministic primality certificates for Mersenne numbers, reducing the number of modular squarings required for independent primality verification by approximately **66.67%** compared with conventional Lucas–Lehmer.
 
-Known prime M756839, official Prime95 30.19b21 source, two threads, FFT length 40960. User-run Colab results (one pair, arithmetic loops only):
+For odd `p >= 5`, let `N = 2^p - 1`, `j = floor(p/3)+1` and `T(x) = x*x-2 mod N`. A canonical residue `c` satisfying `T^(j-2)(c)=0` is sufficient to establish the primality of `N` in exact arithmetic.
 
-| Operation | Squarings | Seconds | Final residue |
-|---|---:|---:|---|
-| Full Lucas–Lehmer | 756837 | 200.574942596 | 0 |
-| Certificate verification | 252278 | 65.651957553 | 0 |
-| Candidate construction | 504559 | 134.476570979 | nonzero candidate |
+See [the mathematical proof](docs/paper.pdf). The provenance of the certificate from the standard Lucas–Lehmer seed 4 need not be trusted.
 
-**3.055125x observed verification speedup; 67.268116% observed time reduction; 66.666799% exact squaring reduction.** Construction plus verification costs the same number of squares as ordinary LL. The timings do not establish a faster first primality test. The CPU model, complete environment and independent repetitions were not recorded. The two full FFT runs share an arithmetic implementation; they are not independent exact verification. A previous separate GMP Colab run reported the same primality conclusion using the supplied certificate. No new prime is claimed.
+## Experimental Implementation — Mersenne66
 
-## Quick start
+The mathematical framework developed in this research has been extended into a publicly available computational implementation called **Mersenne66**.
 
-From the repository root (Python 3):
+[![Mersenne66 graphical interface](https://raw.githubusercontent.com/luiscnoguera/Mersenne66/main/screenshot.png)](https://github.com/luiscnoguera/Mersenne66)
 
-```sh
-python src/reference.py --selftest
-python -m pip install gmpy2
-python src/reference.py data/certificado_M756839.json
-```
+Mersenne66 provides a graphical interface, high-performance arithmetic engines, certificate generation, preliminary trial factoring, extended Jacobi filtering, and independent primality verification.
 
-The second reference command is a full exact verification and may take minutes or longer. A failed arbitrary certificate is not proof of compositeness.
+| Computational model | Relative cost |
+|---|---:|
+| Initial Lucas–Lehmer computation | 100% |
+| Abbreviated deterministic confirmation | ≈33.33% |
+| Estimated auxiliary verification budget | 1–2% |
+| Target independent verification cost | ≈35% |
+| Potential verification savings | ≈65% |
 
-### Official gwnum benchmark (Linux x86-64)
+The proposed method addresses subsequent deterministic primality confirmation, rather than replacing the existing GIMPS PRP proof system.
 
-```sh
-sudo apt-get update
-sudo apt-get install -y build-essential libgmp-dev libsqlite3-dev libhwloc-dev libqd-dev unzip wget
-python src/build_gwnum.py
-python src/benchmark.py --p 3217 --full
-python src/benchmark.py --p 756839 --full --threads 2 --repetitions 3
-```
+The software supports GWNUM, GMP, MPN and FFTW, with GWNUM recommended for maximum computational performance and GMP/MPN available for exact arithmetic verification.
 
-The build script pins the official source SHA-256, obtains upstream's precompiled assembly archive and compiles the C/C++ components. If the download fails, obtain the exact archive from https://www.mersenne.org/download/ and pass `--archive /path/to/p95v3019b21.source.zip`. The benchmark alternates the order of repetitions, compares full residues on a 300-step exact control, reports loop and wall time, and checks that both complete computations finish at zero with the same FFT length. Without `--full` it stops after preliminary controls. The reference code and the packaged benchmark are not the exact saved source bytes of the original Colab session: the latter is reconstructed from the successful cell and has additional validation and reporting. The reconstructed build has not been rerun against gwnum in the packaging environment.
+**Explore the implementation:**
 
-For Colab, upload `colab/Mersenne_gwnum.ipynb` and run the single code cell. It embeds the original exact certificate and the research sources; edit `P`, `FULL`, `THREADS`, and `REPETITIONS` at the top. It downloads upstream separately and does not communicate with PrimeNet.
+- [Mersenne66 — Source code and documentation](https://github.com/luiscnoguera/Mersenne66)
+- [Download the Windows application](https://github.com/luiscnoguera/Mersenne66/releases)
+- [MIT software license](https://github.com/luiscnoguera/Mersenne66/blob/main/LICENSE)
 
-## Contents
+The 35% runtime figure is an engineering target, not a guaranteed upper bound. Independent mathematical review and computational reliability validation remain necessary.
 
-- `docs/paper.pdf`, `paper.tex`: English research note, proof, experimental interpretation and references.
-- `docs/earlier_spanish_manuscript.*`: earlier work, retained as historical supplementary material (not the current benchmark report).
-- `src/reference.py`: exact verifier, optional gmpy2 acceleration.
-- `src/bench_gwnum.c`, `build_gwnum.py`, `benchmark.py`: offline reproducibility harness.
-- `data/`: unchanged user-supplied certificate and reported measurement JSON, provenance note.
-- `tests/`: local exact self-test output, additional regression checks.
-- `publication/`: ready-to-copy forum post and GitHub publication checklist.
-- `SHA256SUMS`: hashes of release files (excluding the manifest itself).
+**Discover once. Verify with one-third of the squarings. Preserve mathematical rigor.**
 
-## Scope and request for review
-
-The cubic argument is related to classical N+1 primality criteria and divisors in residue classes (Brillhart–Lehmer–Selfridge, 1975; Lenstra, 1984). Historical priority has not been established. GIMPS PRP execution proofs serve a different purpose and are already very fast to check. This proposal concerns deterministic primality confirmations, not replacing PRP proofs or claiming a 67% reduction in the overall GIMPS workload. Floating-point roundoff checks and exact spot comparisons are not complete fault-detection guarantees. Production use needs independent verification, maintainer review, and the full error/recovery policies of Prime95. No server submission is supported.
-
-## Licensing and attribution
-
-Only original project files are provided. No Prime95, gwnum, GMP or SQLite source/binary is redistributed here. Upstream terms apply to downloaded software: https://www.mersenne.org/legal/ and https://github.com/gwoltman/prime95. The author should explicitly select a license before public release (see `publication/PUBLISH.md`). Until then, this review package does not grant a new open-source license.
+---
